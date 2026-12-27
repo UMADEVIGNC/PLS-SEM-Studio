@@ -57,7 +57,7 @@
 
 ## 🚀 Quick Start
 
-1. Download **`plssem-smartpls-v3_fixed.html`** from this repository.
+1. Download **`PLS SEM GNC with Result.html`** from this repository.
 2. Double-click the file to open it in any modern browser (Chrome, Edge, Firefox, Safari).
 3. **Tab 1 · Data:** Upload a numeric CSV file, paste CSV text, or click **Load demo dataset (ECSI-style, n=250)**.
 4. **Tab 2 · Model (Drag & Drop):** Drag indicators onto the canvas to build constructs and connect them with arrows—or click **Demo model** to load the pre-built path diagram.
