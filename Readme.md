@@ -1,17 +1,20 @@
 # 📊 PLS-SEM Studio
 
 > **SmartPLS-style visual drag-and-drop Partial Least Squares Structural Equation Modeling (PLS-SEM) — runs 100% locally in your browser with zero dependencies.**
-[![Live App](https://img.shields.io/badge/▶_Launch_Live_App-GitHub_Pages-2563EB?style=for-the-badge)](https://UMADEVIGNC.github.io/PLS-SEM-Studio/PLS SEM GNC with Result.html)
+
+[![Live App](https://img.shields.io/badge/%E2%96%B6_Launch_Live_App-GitHub_Pages-2563EB?style=for-the-badge)](https://UMADEVIGNC.github.io/PLS-SEM-Studio/PLS%20SEM%20GNC%20with%20Result.html)
+
 [![HTML5](https://img.shields.io/badge/HTML5-Single--File-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Zero%20Dependencies-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Client--Side-059669)](#)
 [![Theme](https://img.shields.io/badge/UI-Light%20%26%20Dark%20Mode-2563EB)](#)
 
 ---
-> **Direct Run Link (No Download Needed):** [Open PLS-SEM Studio in your browser](https://UMADEVIGNC.github.io/PLS-SEM-Studio/PLS SEM GNC with Result.html) 
 
-**Short Description :**
-> SmartPLS-style browser-based PLS-SEM studio with drag-and-drop path modeling, bootstrapping, blindfolding Q², HTMT/Fornell–Larcker validity, and automated research-grade interpretation. Runs 100% locally in a single HTML file.
+> **Direct Run Link (No Download Needed):** [Open PLS-SEM Studio in your browser](https://UMADEVIGNC.github.io/PLS-SEM-Studio/PLS%20SEM%20GNC%20with%20Result.html)
+
+**Short Description:**
+> SmartPLS-style browser-based PLS-SEM studio with drag-and-drop path modeling, bootstrapping, blindfolding $Q^2$, HTMT/Fornell–Larcker validity, and automated research-grade interpretation. Runs 100% locally in a single HTML file.
 
 **Tags:**
 `pls-sem` `structural-equation-modeling` `smartpls` `statistics` `econometrics` `research-tools` `bootstrapping` `blindfolding` `htmt` `psychometrics` `data-analysis` `single-file-app` `html5` `javascript`
@@ -30,7 +33,7 @@
 
 ## ✨ Feature Highlights
 
-* **Zero-Install, 100% Local & Private:** Single standalone `.html` file (`plssem-smartpls-v3_fixed.html`). Your research dataset never leaves your computer or gets uploaded to any external server.
+* **Zero-Install, 100% Local & Private:** Single standalone `.html` file (`PLS SEM GNC with Result.html`). Your research dataset never leaves your computer or gets uploaded to any external server.
 * **SmartPLS-Style Visual Model Builder:**
   * Drag indicators directly from the left palette onto the canvas to create new latent constructs, or drop them onto existing circles to attach them.
   * Switch seamlessly between **Select / Move** and **Connect** modes (or `Shift` + drag) to draw structural arrows.
@@ -57,12 +60,12 @@
 
 ## 🚀 Quick Start
 
-1. Download **`PLS SEM GNC with Result.html`** from this repository.
-2. Double-click the file to open it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. **Tab 1 · Data:** Upload a numeric CSV file, paste CSV text, or click **Load demo dataset (ECSI-style, n=250)**.
-4. **Tab 2 · Model (Drag & Drop):** Drag indicators onto the canvas to build constructs and connect them with arrows—or click **Demo model** to load the pre-built path diagram.
-5. **Tab 3 · Run & Results:** Choose your inner weighting scheme, bootstrap resamples, and blindfolding distance $D$, then click **▶ Run analysis**.
-6. Inspect the interactive **Path Model Results** diagram, validity tables, and **Research interpretation** tab, then export your tables or report.
+1. **Run Online (No Download):** Click the [**Launch Live App**](https://UMADEVIGNC.github.io/PLS-SEM-Studio/PLS%20SEM%20GNC%20with%20Result.html) badge above.
+   *(Or run offline by downloading **`PLS SEM GNC with Result.html`** and double-clicking it in any modern browser.)*
+2. **Tab 1 · Data:** Upload a numeric CSV file, paste CSV text, or click **Load demo dataset (ECSI-style, n=250)**.
+3. **Tab 2 · Model (Drag & Drop):** Drag indicators onto the canvas to build constructs and connect them with arrows—or click **Demo model** to load the pre-built path diagram.
+4. **Tab 3 · Run & Results:** Choose your inner weighting scheme, bootstrap resamples, and blindfolding distance $D$, then click **▶ Run analysis**.
+5. Inspect the interactive **Path Model Results** diagram, validity tables, and **Research interpretation** tab, then export your tables or report.
 
 ---
 
