@@ -10,10 +10,10 @@
 ---
 
 
-**Short Description (for GitHub "About" section):**
+**Short Description :**
 > SmartPLS-style browser-based PLS-SEM studio with drag-and-drop path modeling, bootstrapping, blindfolding Q², HTMT/Fornell–Larcker validity, and automated research-grade interpretation. Runs 100% locally in a single HTML file.
 
-**Suggested Repository Topics / Tags:**
+**Tags:**
 `pls-sem` `structural-equation-modeling` `smartpls` `statistics` `econometrics` `research-tools` `bootstrapping` `blindfolding` `htmt` `psychometrics` `data-analysis` `single-file-app` `html5` `javascript`
 
 ---
