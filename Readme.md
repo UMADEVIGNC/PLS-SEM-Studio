@@ -18,6 +18,16 @@
 
 ---
 
+## 🖼️ Screenshots
+
+### Visual Path Modeling
+![Visual Path Modeling](modelling.jpeg)
+
+### PLS-SEM Analysis Results
+![PLS-SEM Analysis Results](result.jpeg)
+
+---
+
 ## ✨ Feature Highlights
 
 * **Zero-Install, 100% Local & Private:** Single standalone `.html` file (`plssem-smartpls-v3_fixed.html`). Your research dataset never leaves your computer or gets uploaded to any external server.
