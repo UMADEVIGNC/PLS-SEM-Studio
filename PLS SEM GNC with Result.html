@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLS-SEM Studio — SmartPLS-style Drag &amp; Drop</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --ink:#1c2333; --muted:#6b7486; --line:#e3e8f2;
+  --accent:#2563eb; --accent2:#0ea5e9; --ok:#059669; --warn:#d97706; --bad:#dc2626;
+  --chip:#eef2ff; --shadow:0 6px 24px rgba(20,30,60,.08); --code:#f1f5f9;
+  --grid-dot:#cbd5e1;
+  --lv-ref-fill:#dbeafe; --lv-form-fill:#fef3c7; --lv-res-fill:#d1fae5; --lv-ink:#0f172a; --lv-sub:#334155;
+  --ind-fill:#fef08a; --ind-stroke:#ca8a04; --ind-ink:#1c2333;
+}
+[data-theme="dark"]{
+  --bg:#0e1420; --panel:#161e2e; --ink:#e6eaf3; --muted:#93a0b8; --line:#26314a;
+  --accent:#60a5fa; --accent2:#38bdf8; --chip:#1e2a44; --shadow:0 6px 24px rgba(0,0,0,.4); --code:#0b101c;
+  --grid-dot:#293548;
+  --lv-ref-fill:#2563eb; --lv-form-fill:#b45309; --lv-res-fill:#059669; --lv-ink:#ffffff; --lv-sub:#e2e8f0;
+  --ind-fill:#fef08a; --ind-stroke:#eab308; --ind-ink:#0f172a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:linear-gradient(120deg,#1e3a8a,#2563eb 55%,#0ea5e9);color:#fff;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.3px}
+header .sub{font-size:12.5px;opacity:.85}
+header .spacer{flex:1}
+.btn{border:0;border-radius:9px;padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.btn.small{padding:6px 11px;font-size:12.5px}
+.btn.sec{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn.sec.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.danger{background:#fee2e2;color:#b91c1c}
+[data-theme="dark"] .btn.danger{background:#7f1d1d;color:#fecaca}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1280px;margin:0 auto;padding:20px}
+nav.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+nav.tabs button{border:1.5px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 18px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+nav.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px}
+.panel h2{margin:0 0 4px;font-size:16.5px}
+.panel .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:inherit}
+input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+textarea{width:100%;min-height:150px;font-family:Consolas,Menlo,monospace;font-size:12.5px;background:var(--code)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--chip);font-weight:650;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:rgba(100,150,255,.05)}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700}
+.badge.ok{background:#d1fae5;color:#065f46}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#b91c1c}
+[data-theme="dark"] .badge.ok{background:#064e3b;color:#a7f3d0}
+[data-theme="dark"] .badge.warn{background:#78350f;color:#fde68a}
+[data-theme="dark"] .badge.bad{background:#7f1d1d;color:#fecaca}
+.sig{font-weight:700}
+
+/* SmartPLS-style Model Builder */
+.builder-layout{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:stretch}
+@media(max-width:860px){.builder-layout{grid-template-columns:1fr}}
+.palette{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:540px}
+.palette h3{margin:0;font-size:13px;font-weight:700;color:var(--ink)}
+.palette .subhint{font-size:11.5px;color:var(--muted);line-height:1.35}
+.ind-pool{overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.ind-pill{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1.5px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12.5px;font-weight:600;cursor:grab;user-select:none;transition:.12s}
+.ind-pill:hover{border-color:var(--accent);color:var(--accent)}
+.ind-pill.used{opacity:.6;border-style:dashed}
+.ind-pill:active{cursor:grabbing}
+.canvas-wrap{display:flex;flex-direction:column;gap:10px}
+.canvas-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.canvas-toolbar .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.canvas-box{position:relative;border:1.5px solid var(--line);border-radius:12px;background-color:var(--panel);background-image:radial-gradient(var(--grid-dot) 1.2px, transparent 1.2px);background-size:20px 20px;overflow:hidden;height:490px}
+.canvas-box.drag-over{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15) inset}
+#builderSVG{width:100%;height:100%;display:block;touch-action:none}
+#builderSVG .lv-node{cursor:grab}
+[data-theme="dark"] #builderSVG .lv-node text,
+[data-theme="dark"] #pathDiagram text{fill:#ffffff;paint-order:stroke;stroke:rgba(15,23,42,.65);stroke-width:2px}
+#builderSVG .lv-node.connect-mode{cursor:crosshair}
+#builderSVG .lv-node:active{cursor:grabbing}
+#builderSVG .edge-group{cursor:pointer}
+#builderSVG .edge-group:hover path.edge-line{stroke:var(--bad)!important;stroke-width:3!important}
+.node-selected circle, .node-selected rect.lv-shape{stroke:#f59e0b!important;stroke-width:3.2!important;filter:drop-shadow(0 0 6px rgba(245,158,11,.45))}
+.inspector-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--chip);border-radius:10px;padding:8px 12px;font-size:12.5px}
+.inspector-bar .muted{color:var(--muted)}
+
+.constructs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.concard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.concard h4{margin:0 0 8px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+.indlist{max-height:140px;overflow:auto;font-size:12px}
+.indlist label{display:flex;gap:7px;align-items:center;padding:2px;cursor:pointer;color:var(--ink)}
+.pathslist{margin-top:10px;font-size:13px}
+.pathslist .p{display:inline-flex;gap:8px;align-items:center;background:var(--chip);border-radius:8px;padding:5px 11px;margin:3px 6px 3px 0}
+.pathslist .x{cursor:pointer;color:var(--bad);font-weight:700}
+.progress{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin:8px 0}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .2s}
+.hidden{display:none!important}
+.note{font-size:12px;color:var(--muted);background:var(--chip);border-radius:9px;padding:9px 13px;margin-top:12px}
+.result-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0 16px}
+.result-tabs button{border:1.5px solid var(--line);background:var(--bg);color:var(--muted);border-radius:8px;padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+.result-tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+footer{padding:18px;text-align:center;color:var(--muted);font-size:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 20px;border-radius:11px;font-size:13.5px;box-shadow:var(--shadow);opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+@media print{
+  header,nav.tabs,.no-print,footer,.result-tabs{display:none!important}
+  body{background:#fff;color:#000}
+  .panel{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+  main{max-width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 PLS-SEM Studio</h1>
+  <span class="sub">SmartPLS-style visual modeling · runs 100% locally in your browser.</span>
+  <span class="spacer"></span>
+  <button class="btn ghost small" id="btnTheme">🌙 Dark</button>
+  <button class="btn ghost small no-print" id="btnPrint">🖨️ Print report</button>
+</header>
+
+<main>
+<nav class="tabs no-print">
+  <button data-tab="data" class="active">1 · Data</button>
+  <button data-tab="model">2 · Model (Drag &amp; Drop)</button>
+  <button data-tab="results">3 · Run &amp; Results</button>
+</nav>
+
+<!-- ============ TAB: DATA ============ -->
+<section id="tab-data">
+  <div class="panel">
+    <h2>Upload Data</h2>
+    <p class="hint">CSV file with indicator columns (rows = cases). Or paste data below / load the demo dataset.</p>
+    <div class="row">
+      <div class="field"><label>CSV file</label><input type="file" id="fileCSV" accept=".csv,.txt"></div>
+      <div class="field"><label>&nbsp;</label><button class="btn sec" id="btnDemo">🧪 Load demo dataset (ECSI-style, n=250)</button></div>
+      <div class="field"><label>&nbsp;</label><button class="btn sec" id="btnParse">✔ Use this data</button></div>
+    </div>
+    <div style="margin-top:12px"><textarea id="rawData" placeholder="paste CSV here… first row must be column names"></textarea></div>
+    <div id="dataInfo" class="note hidden"></div>
+    <div id="dataPreview" style="margin-top:12px;overflow:auto;max-height:300px"></div>
+  </div>
+</section>
+
+<!-- ============ TAB: MODEL (SMARTPLS-STYLE) ============ -->
+<section id="tab-model" class="hidden">
+  <div class="panel">
+    <h2>Visual Path Model Builder</h2>
+    <p class="hint">Drag indicators from the left onto the canvas to create a new construct, or drop them onto an existing construct. Switch to <b>Connect</b> mode (or Shift+drag from a node) to draw structural arrows. Click any arrow to delete it.</p>
+
+    <div class="builder-layout">
+      <!-- Indicator Palette -->
+      <aside class="palette">
+        <h3>Indicators</h3>
+        <div class="subhint">Drag onto canvas (new construct) or onto a blue circle (attach).</div>
+        <div class="ind-pool" id="indPool"><span class="subhint">Load data in Tab 1 first.</span></div>
+      </aside>
+
+      <!-- Interactive Canvas -->
+      <div class="canvas-wrap">
+        <div class="canvas-toolbar">
+          <button class="btn sec small active" id="toolSelect" title="Select and move constructs">✋ Select / Move</button>
+          <button class="btn sec small" id="toolConnect" title="Draw structural paths between constructs">↗ Connect</button>
+          <div class="sep"></div>
+          <input type="text" id="newConName" placeholder="Construct name" style="width:140px;padding:6px 9px;font-size:12.5px">
+          <select id="newConMode" style="padding:6px 8px;font-size:12.5px">
+            <option value="reflective">Reflective (A)</option>
+            <option value="formative">Formative (B)</option>
+          </select>
+          <button class="btn small" id="btnAddCon">＋ Construct</button>
+          <div class="sep"></div>
+          <button class="btn sec small" id="btnAutoLayout" title="Arrange constructs left-to-right">⇄ Auto-layout</button>
+          <button class="btn sec small" id="btnDemoModel">🧪 Demo model</button>
+          <button class="btn danger small" id="btnClearModel" title="Clear canvas">Clear</button>
+        </div>
+
+        <div class="canvas-box" id="canvasBox">
+          <svg id="builderSVG" viewBox="0 0 900 490">
+            <defs>
+              <marker id="arr-path" markerWidth="10" markerHeight="10" refX="8.5" refY="3.5" orient="auto">
+                <path d="M0,0 L9,3.5 L0,7 z" fill="#2563eb"/>
+              </marker>
+              <marker id="arr-ind" markerWidth="7" markerHeight="7" refX="6" refY="2.5" orient="auto">
+                <path d="M0,0 L6.5,2.5 L0,5 z" fill="#64748b"/>
+              </marker>
+              <marker id="arr-temp" markerWidth="10" markerHeight="10" refX="8.5" refY="3.5" orient="auto">
+                <path d="M0,0 L9,3.5 L0,7 z" fill="#f59e0b"/>
+              </marker>
+            </defs>
+            <g id="layerEdges"></g>
+            <g id="layerIndicators"></g>
+            <g id="layerTemp"></g>
+            <g id="layerNodes"></g>
+          </svg>
+        </div>
+
+        <div class="inspector-bar" id="inspectorBar">
+          <span class="muted">Click a construct on the canvas to rename, switch Reflective/Formative mode, rotate its indicators, or delete it.</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="conWarning" class="note hidden"></div>
+  </div>
+
+  <!-- Optional compact table view -->
+  <div class="panel">
+    <h2>Constructs &amp; Paths Overview</h2>
+    <p class="hint">Synced live with the visual canvas above.</p>
+    <div class="constructs" id="constructs"></div>
+    <div class="pathslist" id="pathsList" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- ============ TAB: RESULTS ============ -->
+<section id="tab-results" class="hidden">
+  <div class="panel no-print">
+    <h2>Run PLS-SEM</h2>
+    <p class="hint">Estimation: iterative PLS path modeling (Lohmöller). Inference: normal-approximation p-values from bootstrap SEs (z = estimate / SE). Predictive relevance: Stone–Geisser Q² blindfolding.</p>
+    <div class="row">
+      <div class="field"><label>Inner weighting scheme</label>
+        <select id="optScheme"><option value="centroid">Centroid</option><option value="factor">Factor</option><option value="path">Path</option></select></div>
+      <div class="field"><label>Bootstrap resamples</label><input type="number" id="optBoot" value="500" min="100" max="5000" style="width:95px"></div>
+      <div class="field"><label>Blindfolding D</label><input type="number" id="optD" value="7" min="5" max="12" style="width:80px" title="Omission distance for Q² blindfolding (typically 5–10)"></div>
+      <div class="field"><label>Max iterations</label><input type="number" id="optIter" value="300" min="50" max="2000" style="width:85px"></div>
+      <div class="field"><label>Tolerance</label><input type="text" id="optTol" value="1e-7" style="width:85px"></div>
+      <div class="field"><label>&nbsp;</label><button class="btn" id="btnRun" style="padding:10px 26px">▶ Run analysis</button></div>
+    </div>
+    <div id="runProgress" class="hidden" style="margin-top:10px">
+      <div class="progress"><div id="progBar"></div></div>
+      <div id="progText" style="font-size:12.5px;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <div id="resultsArea" class="hidden">
+    <div class="panel">
+      <h2>Path Model Results</h2>
+      <p class="hint">Standardized path coefficients (β). * p&lt;.05, ** p&lt;.01, *** p&lt;.001 (normal-approx). R² and Q² shown inside endogenous constructs.</p>
+      <div id="pathDiagram" style="overflow:auto"></div>
+    </div>
+
+    <div class="result-tabs no-print" id="resultTabs">
+      <button data-r="structural" class="active">Structural model</button>
+      <button data-r="measurement">Measurement model</button>
+      <button data-r="reliability">Reliability &amp; convergent</button>
+      <button data-r="discriminant">Discriminant validity</button>
+      <button data-r="indirect">Indirect effects</button>
+      <button data-r="fit">Predictive relevance (Q²) &amp; Fit</button>
+      <button data-r="interpretation">Research interpretation</button>
+    </div>
+
+    <div class="panel" id="rpanel-structural"><h2>Structural Model</h2><p class="hint">Path coefficients with bootstrap standard errors, z-values (estimate/SE), and two-tailed normal-approximation p-values. f² effect size per path.</p><div style="overflow:auto" id="tblStructural"></div></div>
+    <div class="panel hidden" id="rpanel-measurement"><h2>Measurement (Outer) Model</h2><p class="hint">Outer weights, loadings and bootstrap statistics (normal-approx z &amp; p) for all indicators.</p><div style="overflow:auto" id="tblMeasurement"></div></div>
+    <div class="panel hidden" id="rpanel-reliability"><h2>Reliability &amp; Convergent Validity</h2><p class="hint">Thresholds: Cronbach's α &amp; rho_c ≥ .70 (≥ .60 exploratory); AVE ≥ .50; loadings ≥ .708 preferred.</p><div style="overflow:auto" id="tblReliability"></div></div>
+    <div class="panel hidden" id="rpanel-discriminant"><h2>Discriminant Validity</h2><p class="hint">Fornell–Larcker: √AVE (diagonal, bold) should exceed inter-construct correlations. HTMT should be &lt; .85 (strict) / &lt; .90 (liberal).</p><div style="overflow:auto" id="tblFL"></div><div style="overflow:auto;margin-top:16px" id="tblHTMT"></div></div>
+    <div class="panel hidden" id="rpanel-indirect"><h2>Specific Indirect Effects (Mediation)</h2><p class="hint">All 2-step indirect chains (products of path coefficients) with bootstrap SE, z-value (estimate/SE), and normal-approximation p-value.</p><div style="overflow:auto" id="tblIndirect"></div></div>
+    <div class="panel hidden" id="rpanel-fit"><h2>Predictive Relevance (Q²) &amp; Model Summary</h2><p class="hint">R², adjusted R², and Stone–Geisser Q² cross-validated redundancy via blindfolding (Q² &gt; 0 small, &gt; 0.25 medium, &gt; 0.50 large predictive relevance).</p><div id="tblFit"></div></div>
+    <div class="panel hidden" id="rpanel-interpretation">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2>Research-Grade Interpretation</h2>
+          <p class="hint" style="margin-bottom:6px">Automated diagnostic synthesis and manuscript-ready Results prose grounded in PLS-SEM conventions (Hair et al., 2019/2022; Henseler et al., 2015).</p>
+        </div>
+        <button class="btn sec small" id="btnCopyInterp">📋 Copy prose</button>
+      </div>
+      <div id="interpCards"></div>
+      <h3 style="margin:16px 0 6px;font-size:14.5px">Draft Results Section (Copy-Paste Ready)</h3>
+      <textarea id="interpProse" readonly style="min-height:220px"></textarea>
+    </div>
+
+    <div class="panel no-print">
+      <h2>Export</h2>
+      <div class="row">
+        <button class="btn sec" id="expStructural">⬇ Structural model CSV</button>
+        <button class="btn sec" id="expMeasurement">⬇ Measurement model CSV</button>
+        <button class="btn sec" id="expAll">⬇ Full report (.txt)</button>
+        <button class="btn sec" id="expJSON">⬇ Results JSON</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>PLS-SEM Studio · single-file, dependency-free · PLS path modeling per Lohmöller (1989), Q² blindfolding &amp; bootstrap per Hair et al.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= MATRIX / STAT UTILITIES ================= */
+function colMeans(X){const n=X.length,m=X[0].length;const mu=new Array(m).fill(0);for(let i=0;i<n;i++)for(let j=0;j<m;j++)mu[j]+=X[i][j];return mu.map(v=>v/n);}
+function colSDs(X,mu){const n=X.length,m=X[0].length;const sd=new Array(m).fill(0);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const d=X[i][j]-mu[j];sd[j]+=d*d;}return sd.map(v=>Math.sqrt(v/(n-1)));}
+function standardize(X){const mu=colMeans(X),sd=colSDs(X,mu);const Z=X.map(r=>r.map((v,j)=>sd[j]===0?0:(v-mu[j])/sd[j]));return {Z,mu,sd};}
+function transpose(A){const r=A.length,c=A[0].length;const T=[];for(let j=0;j<c;j++){const row=new Array(r);for(let i=0;i<r;i++)row[i]=A[i][j];T.push(row);}return T;}
+function matVec(A,v){return A.map(r=>{let s=0;for(let j=0;j<v.length;j++)s+=r[j]*v[j];return s;});}
+function matTVec(A,v){const c=A[0].length;const out=new Array(c).fill(0);for(let i=0;i<A.length;i++)for(let j=0;j<c;j++)out[j]+=A[i][j]*v[i];return out;}
+function matMul(A,B){const r=A.length,k=A[0].length,c=B[0].length;const M=[];for(let i=0;i<r;i++){const row=new Array(c).fill(0);for(let t=0;t<k;t++)for(let j=0;j<c;j++)row[j]+=A[i][t]*B[t][j];M.push(row);}return M;}
+function solve(A,b){
+  const k=A.length;const M=A.map((r,i)=>r.slice().concat(b[i]));
+  for(let col=0;col<k;col++){
+    let piv=col;for(let r=col+1;r<k;r++)if(Math.abs(M[r][col])>Math.abs(M[piv][col]))piv=r;
+    if(Math.abs(M[piv][col])<1e-12)M[piv][col]=1e-12;
+    if(piv!==col){const t=M[piv];M[piv]=M[col];M[col]=t;}
+    for(let r=0;r<k;r++){if(r===col)continue;const f=M[r][col]/M[col][col];for(let c=col;c<=k;c++)M[r][c]-=f*M[col][c];}
+  }
+  return M.map((r,i)=>r[k]/M[i][i]);
+}
+function meanV(v){let s=0;for(const x of v)s+=x;return s/v.length;}
+function stdize(v){const m=meanV(v);let s=0;for(const x of v)s+=(x-m)*(x-m);const sd=Math.sqrt(s/(v.length-1));if(sd===0)throw new Error('Zero-variance column detected');return v.map(x=>(x-m)/sd);}
+function dot(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s;}
+function corr(x,y){const sx=stdize(x),sy=stdize(y);return dot(sx,sy)/(sx.length-1);}
+function erf(x){
+  const s=x<0?-1:1, ax=Math.abs(x);
+  const t=1/(1+0.3275911*ax);
+  const poly=((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t;
+  return s*(1-poly*Math.exp(-ax*ax));
+}
+function normCdf(x){return 0.5*(1+erf(x/Math.SQRT2));}
+function pvalFromZ(z){return 2*(1-normCdf(Math.abs(z)));}
+function fmt(x,d){if(x===null||x===undefined||isNaN(x))return '—';return Number(x).toFixed(d===undefined?3:d);}
+function stars(p){return p<0.001?'***':p<0.01?'**':p<0.05?'*':'';}
+function resampleIdx(n,rng){const idx=new Array(n);for(let i=0;i<n;i++)idx[i]=Math.floor(rng()*n);return idx;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ================= PLS CORE ================= */
+function runPLS(Z,blocks,paths,opts){
+  const n=Z.length,J=blocks.length;
+  const adj=[];for(let j=0;j<J;j++)adj.push(new Set());
+  paths.forEach(([a,b])=>{adj[a].add(b);adj[b].add(a);});
+  const adjArr=adj.map(s=>[...s]);
+  let W=blocks.map(b=>b.cols.map(()=>1/Math.sqrt(b.cols.length)));
+  const Xbk=blocks.map(b=>{const k=b.cols.length;return Z.map(r=>{const row=new Array(k);for(let i=0;i<k;i++)row[i]=r[b.cols[i]];return row;});});
+  let Y=null,maxDiff=Infinity,iter=0;
+  while(maxDiff>opts.tol && iter<opts.maxIter){
+    iter++;maxDiff=0;
+    Y=blocks.map((b,j)=>stdize(matVec(Xbk[j],W[j])));
+    for(let j=0;j<J;j++){
+      const e=new Array(n).fill(0);
+      for(const i of adjArr[j]){
+        const r=corr(Y[j],Y[i]);
+        const s=opts.scheme==='centroid'?Math.sign(r||1):r;
+        const okInner=opts.scheme!=='path'||paths.some(([f,t])=>(f===i&&t===j));
+        if(okInner)for(let row=0;row<n;row++)e[row]+=s*Y[i][row];
+      }
+      let wn;
+      if(blocks[j].mode==='formative'){
+        const Xt=transpose(Xbk[j]);wn=solve(matMul(Xt,Xbk[j]),matTVec(Xbk[j],e));
+      }else{
+        wn=matTVec(Xbk[j],e);
+      }
+      const norm=Math.sqrt(dot(wn,wn));wn=wn.map(v=>v/norm);
+      for(let t=0;t<wn.length;t++)maxDiff=Math.max(maxDiff,Math.abs(wn[t]-W[j][t]));
+      W[j]=wn;
+    }
+  }
+  const scores=blocks.map((b,j)=>stdize(matVec(Xbk[j],W[j])));
+  const coefs={},R2=new Array(J).fill(null);
+  for(let j=0;j<J;j++){
+    let preds=paths.filter(([f,t])=>t===j).map(([f])=>f);
+    if(opts.skipStructEdge)preds=preds.filter(f=>!(f===opts.skipStructEdge[0]&&j===opts.skipStructEdge[1]));
+    if(preds.length===0)continue;
+    const X=[];
+    for(let row=0;row<n;row++){const rr=[];for(const f of preds)rr.push(scores[f][row]);X.push(rr);}
+    const Xt=transpose(X);
+    const beta=solve(matMul(Xt,X),matTVec(X,scores[j]));
+    const yhat=matVec(X,beta);
+    const sse=dot(scores[j].map((v,i)=>v-yhat[i]),scores[j].map((v,i)=>v-yhat[i]));
+    const sst=dot(scores[j],scores[j]);
+    coefs[j]={preds,beta};
+    R2[j]=1-sse/sst;
+  }
+  const loadings={};
+  blocks.forEach((b,j)=>{loadings[j]=b.cols.map(c=>corr(Z.map(r=>r[c]),scores[j]));});
+  return {scores,W,loadings,coefs,R2,iterations:iter};
+}
+
+function computeQ2Blindfolding(Z,blocks,paths,opts,D){
+  const n=Z.length,J=blocks.length;
+  const Q2=new Array(J).fill(null),SSE=new Array(J).fill(0),SSO=new Array(J).fill(0);
+  const endoIdx=[];
+  for(let j=0;j<J;j++){
+    if(paths.some(([,t])=>t===j) && blocks[j].mode==='reflective') endoIdx.push(j);
+  }
+  if(!endoIdx.length) return {Q2,SSE,SSO};
+  for(const j of endoIdx){
+    const cols=blocks[j].cols;
+    let sse=0,sso=0;
+    for(let d=0;d<D;d++){
+      const trainZ=[];
+      for(let i=0;i<n;i++){ if(i%D!==d) trainZ.push(Z[i]); }
+      let tr; try{ tr=runPLS(trainZ,blocks,paths,opts); }catch(e){ continue; }
+      const c=tr.coefs[j]; if(!c) continue;
+      for(let i=d;i<n;i+=D){
+        let yHatLV=0;
+        c.preds.forEach((f,idx)=>{
+          let scoreF=0;
+          blocks[f].cols.forEach((colIdx,k)=>{ scoreF+=Z[i][colIdx]*tr.W[f][k]; });
+          yHatLV+=scoreF*c.beta[idx];
+        });
+        cols.forEach((colIdx,k)=>{
+          const xActual=Z[i][colIdx];
+          const xPred=yHatLV*tr.loadings[j][k];
+          const err=xActual-xPred;
+          sse+=err*err; sso+=xActual*xActual;
+        });
+      }
+    }
+    SSE[j]=sse; SSO[j]=sso;
+    Q2[j]=sso>0?(1-sse/sso):null;
+  }
+  return {Q2,SSE,SSO};
+}
+
+function lvCorrelations(res,J){const M=[];for(let i=0;i<J;i++){M.push([]);for(let j=0;j<J;j++)M[i][j]=i===j?1:corr(res.scores[i],res.scores[j]);}return M;}
+function reliability(Z,blocks,res){
+  return blocks.map((b,j)=>{
+    const lams=res.loadings[j].map(Math.abs), k=lams.length;
+    let off=0,cnt=0;
+    for(let a=0;a<k;a++)for(let c=a+1;c<k;c++){off+=corr(Z.map(r=>r[b.cols[a]]),Z.map(r=>r[b.cols[c]]));cnt++;}
+    const rbar=cnt>0?off/cnt:0;
+    const alpha=cnt>0?k*rbar/(1+(k-1)*rbar):NaN;
+    const sum=lams.reduce((a,b2)=>a+b2,0);
+    const rho=(sum*sum)/(sum*sum+lams.reduce((a,l)=>a+(1-l*l),0));
+    const ave=lams.reduce((a,l)=>a+l*l,0)/k;
+    return {name:b.name,k,alpha,rho,ave,meanLoading:sum/k};
+  });
+}
+function htmtMatrix(Z,blocks){
+  const idx=blocks.map((b,j)=>j).filter(j=>blocks[j].mode==='reflective'&&blocks[j].cols.length>=2);
+  const n=idx.length, M=[];
+  const corrs=(a,b)=>corr(Z.map(r=>r[a]),Z.map(r=>r[b]));
+  for(let x=0;x<n;x++){M.push(new Array(n).fill(null));
+    for(let y=0;y<n;y++){
+      if(x===y){M[x][y]=1;continue;}
+      const A=blocks[idx[x]],B=blocks[idx[y]];
+      let het=0,hn=0;
+      for(const a of A.cols)for(const b of B.cols){het+=Math.abs(corrs(a,b));hn++;}
+      let mono=0,mn=0;
+      for(const C of [A,B])for(let i=0;i<C.cols.length;i++)for(let j2=i+1;j2<C.cols.length;j2++){mono+=Math.abs(corrs(C.cols[i],C.cols[j2]));mn++;}
+      M[x][y]=(het/hn)/(mono/mn);
+    }}
+  return {idx,M};
+}
+
+/* ================= DEMO DATASET ================= */
+function makeDemo(){
+  const rng=mulberry32(42), n=250;
+  function rnorm(){let u=0,v=0;while(u===0)u=rng();while(v===0)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  const exp=Array.from({length:n},()=>rnorm());
+  const qual=exp.map(e=>0.55*e+rnorm()*0.83);
+  const sat=exp.map((e,i)=>0.35*e+0.45*qual[i]+rnorm()*0.82);
+  const loy=sat.map(s=>0.65*s+rnorm()*0.76);
+  const L={'exp1':exp,'exp2':exp,'exp3':exp,'qual1':qual,'qual2':qual,'qual3':qual,'sat1':sat,'sat2':sat,'sat3':sat,'loy1':loy,'loy2':loy};
+  const loads={exp1:.85,exp2:.78,exp3:.82,qual1:.88,qual2:.84,qual3:.80,sat1:.87,sat2:.83,sat3:.90,loy1:.91,loy2:.86};
+  const head=Object.keys(L), lines=[head.join(',')];
+  for(let i=0;i<n;i++){
+    lines.push(head.map(h=>{
+      const sc=L[h][i], v=3.5+1.2*sc;
+      const x=v+Math.sqrt(1-loads[h]*loads[h])*1.2*rnorm()*2.2+loads[h]*sc*0.4;
+      return (x+5).toFixed(2);
+    }).join(','));
+  }
+  return lines.join('\n');
+}
+
+/* ================= STATE ================= */
+let DATA={cols:[],rows:[]};
+// construct: {name, mode:'reflective'|'formative', cols:[], x, y, side:'left'|'top'|'right'|'bottom'}
+let MODEL={constructs:[],paths:[]};
+let RESULT=null;
+
+let TOOL='select'; // 'select' | 'connect'
+let SELECTED=-1;
+let dragState=null; // {type:'node'|'connect', idx, ox, oy, mx, my}
+const NODE_R=42;
+
+/* ================= DOM HELPERS ================= */
+const $=id=>document.getElementById(id);
+function wrapSvgLabel(text, maxChars){
+  const words=String(text||'').trim().split(/\s+/);
+  const lines=[];
+  let cur='';
+  words.forEach(w=>{
+    if(w.length>maxChars){
+      if(cur){lines.push(cur);cur='';}
+      for(let i=0;i<w.length;i+=maxChars){lines.push(w.slice(i,i+maxChars));}
+      return;
+    }
+    const next=cur?cur+' '+w:w;
+    if(next.length<=maxChars) cur=next;
+    else {lines.push(cur);cur=w;}
+  });
+  if(cur) lines.push(cur);
+  return lines.slice(0,3);
+}
+function renderSvgLabel(text, x, y, fontSize, fill, maxChars, lineH){
+  const lines=wrapSvgLabel(text, maxChars||11);
+  const startY=y-((lines.length-1)*lineH)/2;
+  let s='<text x="'+x+'" y="'+startY+'" text-anchor="middle" font-size="'+fontSize+'" font-weight="700" fill="'+fill+'">';
+  lines.forEach((ln,idx)=>{
+    s+='<tspan x="'+x+'" dy="'+(idx===0?0:lineH)+'">'+esc(ln)+'</tspan>';
+  });
+  s+='</text>';
+  return s;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  ['data','model','results'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+  if(b.dataset.tab==='model') renderAllModelUI();
+});
+$('btnTheme').onclick=()=>{
+  const h=document.documentElement, dark=h.dataset.theme==='dark';
+  h.dataset.theme=dark?'light':'dark';
+  $('btnTheme').textContent=dark?'🌙 Dark':'☀️ Light';
+  renderCanvas();
+  if(RESULT) drawPathDiagram();
+};
+$('btnPrint').onclick=()=>window.print();
+
+/* ================= DATA ================= */
+function parseCSV(text){
+  const lines=text.trim().split(/\r?\n/).filter(l=>l.trim().length);
+  if(lines.length<2)throw new Error('Need at least a header row and one data row');
+  const cols=lines[0].split(',').map(s=>s.trim().replace(/^"|"$/g,''));
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const parts=lines[i].split(',').map(s=>s.trim().replace(/^"|"$/g,''));
+    if(parts.length!==cols.length)throw new Error('Row '+(i+1)+' has '+parts.length+' values, expected '+cols.length);
+    const r=parts.map(Number);
+    if(r.some(isNaN))throw new Error('Non-numeric value in row '+(i+1));
+    rows.push(r);
+  }
+  return {cols,rows};
+}
+function setData(cols,rows){
+  DATA={cols,rows};
+  $('dataInfo').classList.remove('hidden');
+  $('dataInfo').textContent='✔ '+rows.length+' cases × '+cols.length+' indicators: '+cols.join(', ');
+  let h='<table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';
+  const show=Math.min(rows.length,12);
+  for(let i=0;i<show;i++)h+='<tr>'+rows[i].map(v=>'<td class="num">'+v+'</td>').join('')+'</tr>';
+  h+='</table>'+(rows.length>show?'<p class="hint" style="margin-top:6px">… '+(rows.length-show)+' more rows</p>':'');
+  $('dataPreview').innerHTML=h;
+  renderAllModelUI();
+  toast('Data loaded: '+rows.length+' × '+cols.length);
+}
+$('btnParse').onclick=()=>{try{setDataFromText($('rawData').value);}catch(e){toast('⚠ '+e.message);}};
+function setDataFromText(t){const d=parseCSV(t);setData(d.cols,d.rows);}
+$('btnDemo').onclick=()=>{const d=makeDemo();$('rawData').value=d;setDataFromText(d);};
+$('fileCSV').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{$('rawData').value=rd.result;setDataFromText(rd.result);}catch(err){toast('⚠ '+err.message);}};
+  rd.readAsText(f);
+};
+
+/* ================= SMARTPLS-STYLE CANVAS & PALETTE ================= */
+function setTool(t){
+  TOOL=t;
+  $('toolSelect').classList.toggle('active',t==='select');
+  $('toolConnect').classList.toggle('active',t==='connect');
+  renderCanvas();
+}
+$('toolSelect').onclick=()=>setTool('select');
+$('toolConnect').onclick=()=>setTool('connect');
+
+function svgPoint(evt){
+  const svg=$('builderSVG');
+  const rect=svg.getBoundingClientRect();
+  return {
+    x:(evt.clientX-rect.left)*(900/rect.width),
+    y:(evt.clientY-rect.top)*(490/rect.height)
+  };
+}
+
+function renderIndicatorPalette(){
+  const pool=$('indPool');
+  if(!DATA.cols.length){pool.innerHTML='<span class="subhint">Load data in Tab 1 first.</span>';return;}
+  const used=new Set();
+  MODEL.constructs.forEach(c=>c.cols.forEach(ci=>used.add(ci)));
+  pool.innerHTML=DATA.cols.map((name,ci)=>{
+    const u=used.has(ci);
+    return '<div class="ind-pill'+(u?' used':'')+'" draggable="true" data-col="'+ci+'"><span>'+esc(name)+'</span><span style="font-size:10px;opacity:.7">'+(u?'✓':'⋮⋮')+'</span></div>';
+  }).join('');
+  pool.querySelectorAll('.ind-pill').forEach(el=>{
+    el.ondragstart=e=>{
+      e.dataTransfer.setData('text/plain', el.dataset.col);
+      e.dataTransfer.effectAllowed='copy';
+    };
+  });
+}
+
+const canvasBox=$('canvasBox');
+canvasBox.ondragover=e=>{e.preventDefault();canvasBox.classList.add('drag-over');};
+canvasBox.ondragleave=()=>canvasBox.classList.remove('drag-over');
+canvasBox.ondrop=e=>{
+  e.preventDefault();canvasBox.classList.remove('drag-over');
+  const colStr=e.dataTransfer.getData('text/plain');
+  if(colStr==='')return;
+  const colIdx=+colStr;
+  const pt=svgPoint(e);
+  // Check if dropped onto an existing construct circle
+  let targetIdx=-1;
+  MODEL.constructs.forEach((c,i)=>{
+    const dx=pt.x-c.x, dy=pt.y-c.y;
+    if(Math.hypot(dx,dy)<=NODE_R+12) targetIdx=i;
+  });
+  if(targetIdx>=0){
+    const c=MODEL.constructs[targetIdx];
+    if(!c.cols.includes(colIdx)){c.cols.push(colIdx);toast('Added "'+DATA.cols[colIdx]+'" to '+c.name);}
+    SELECTED=targetIdx;
+  }else{
+    const baseName=DATA.cols[colIdx].replace(/\d+$/,'').toUpperCase() || 'LV';
+    let name=baseName, k=1;
+    while(MODEL.constructs.some(c=>c.name.toLowerCase()===name.toLowerCase())) name=baseName+(++k);
+    MODEL.constructs.push({name,mode:'reflective',cols:[colIdx],x:Math.max(80,Math.min(820,pt.x)),y:Math.max(70,Math.min(420,pt.y)),side:'left'});
+    SELECTED=MODEL.constructs.length-1;
+    toast('Created construct "'+name+'" with '+DATA.cols[colIdx]);
+  }
+  renderAllModelUI();
+};
+
+function autoLayout(){
+  const J=MODEL.constructs.length;if(!J)return;
+  const depth=new Array(J).fill(0);
+  let changed=true,guard=0;
+  while(changed&&guard++<J+3){
+    changed=false;
+    MODEL.paths.forEach(p=>{if(depth[p.to]<depth[p.from]+1){depth[p.to]=depth[p.from]+1;changed=true;}});
+  }
+  const maxD=Math.max(...depth,0);
+  const cols=Array.from({length:maxD+1},()=>[]);
+  depth.forEach((d,i)=>cols[d].push(i));
+  cols.forEach((nodes,d)=>{
+    const x=maxD===0?450:170+d*(560/maxD);
+    nodes.forEach((idx,k)=>{
+      const y=(k+1)*(490/(nodes.length+1));
+      MODEL.constructs[idx].x=x;
+      MODEL.constructs[idx].y=y;
+      MODEL.constructs[idx].side=d===0?'left':(d===maxD?'right':'top');
+    });
+  });
+  renderCanvas();
+}
+$('btnAutoLayout').onclick=autoLayout;
+
+$('btnClearModel').onclick=()=>{
+  if(!MODEL.constructs.length)return;
+  MODEL.constructs=[];MODEL.paths=[];SELECTED=-1;
+  renderAllModelUI();
+};
+
+$('btnAddCon').onclick=()=>{
+  const raw=$('newConName').value.trim();
+  const name=raw||('LV'+(MODEL.constructs.length+1));
+  if(MODEL.constructs.some(c=>c.name.toLowerCase()===name.toLowerCase()))return toast('⚠ Duplicate construct name');
+  const idx=MODEL.constructs.length;
+  MODEL.constructs.push({
+    name,mode:$('newConMode').value,cols:[],
+    x:160+(idx%4)*185, y:150+Math.floor(idx/4)*180, side:'left'
+  });
+  $('newConName').value='';
+  SELECTED=MODEL.constructs.length-1;
+  renderAllModelUI();
+};
+
+$('btnDemoModel').onclick=()=>{
+  if(!DATA.cols.length){const d=makeDemo();$('rawData').value=d;setDataFromText(d);}
+  const find=n=>DATA.cols.indexOf(n);
+  MODEL.constructs=[
+    {name:'Expectations',mode:'reflective',cols:['exp1','exp2','exp3'].map(find).filter(x=>x>=0),x:190,y:135,side:'left'},
+    {name:'Quality',mode:'reflective',cols:['qual1','qual2','qual3'].map(find).filter(x=>x>=0),x:190,y:345,side:'left'},
+    {name:'Satisfaction',mode:'reflective',cols:['sat1','sat2','sat3'].map(find).filter(x=>x>=0),x:480,y:240,side:'top'},
+    {name:'Loyalty',mode:'reflective',cols:['loy1','loy2'].map(find).filter(x=>x>=0),x:735,y:240,side:'right'}
+  ];
+  MODEL.paths=[{from:0,to:1},{from:0,to:2},{from:1,to:2},{from:2,to:3}];
+  SELECTED=-1;
+  renderAllModelUI();
+  toast('Demo model created — drag nodes or indicators!');
+};
+
+function renderCanvas(){
+  const layerEdges=$('layerEdges'), layerInd=$('layerIndicators'), layerNodes=$('layerNodes');
+  const cs=getComputedStyle(document.documentElement);
+  const ink=cs.getPropertyValue('--ink').trim();
+  const muted=cs.getPropertyValue('--muted').trim();
+  const chip=cs.getPropertyValue('--chip').trim();
+
+  // Structural edges
+  let eh='';
+  MODEL.paths.forEach((p,pi)=>{
+    const a=MODEL.constructs[p.from], b=MODEL.constructs[p.to];
+    if(!a||!b)return;
+    const dx=b.x-a.x, dy=b.y-a.y, dist=Math.hypot(dx,dy)||1;
+    const x1=a.x+(dx/dist)*NODE_R, y1=a.y+(dy/dist)*NODE_R;
+    const x2=b.x-(dx/dist)*(NODE_R+4), y2=b.y-(dy/dist)*(NODE_R+4);
+    eh+='<g class="edge-group" data-edge="'+pi+'" title="Click to delete path">';
+    eh+='<path d="M'+x1+','+y1+' L'+x2+','+y2+'" stroke="transparent" stroke-width="14"/>';
+    eh+='<path class="edge-line" d="M'+x1+','+y1+' L'+x2+','+y2+'" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arr-path)"/>';
+    eh+='</g>';
+  });
+  layerEdges.innerHTML=eh;
+  layerEdges.querySelectorAll('.edge-group').forEach(g=>{
+    g.onclick=e=>{e.stopPropagation();const pi=+g.dataset.edge;MODEL.paths.splice(pi,1);renderAllModelUI();toast('Path removed');};
+  });
+
+  // Yellow indicator boxes (SmartPLS style)
+  let ih='';
+  MODEL.constructs.forEach((c,ci)=>{
+    const k=c.cols.length; if(!k)return;
+    const bw=58, bh=22, gap=27, offset=NODE_R+44;
+    const span=(k-1)*gap;
+    c.cols.forEach((colIdx,m)=>{
+      let ix=c.x, iy=c.y;
+      const pos=-span/2 + m*gap;
+      if(c.side==='left'){ ix=c.x-offset-24; iy=c.y+pos; }
+      else if(c.side==='right'){ ix=c.x+offset+24; iy=c.y+pos; }
+      else if(c.side==='top'){ ix=c.x+(m-(k-1)/2)*66; iy=c.y-offset-16; }
+      else { ix=c.x+(m-(k-1)/2)*66; iy=c.y+offset+16; }
+
+      // Arrow direction: reflective LV -> ind, formative ind -> LV
+      const dx=ix-c.x, dy=iy-c.y, dist=Math.hypot(dx,dy)||1;
+      const lx=c.x+(dx/dist)*NODE_R, ly=c.y+(dy/dist)*NODE_R;
+      const tx=c.side==='left'?ix+bw/2:(c.side==='right'?ix-bw/2:ix);
+      const ty=c.side==='top'?iy+bh/2:(c.side==='bottom'?iy-bh/2:iy);
+      if(c.mode==='reflective'){
+        ih+='<line x1="'+lx+'" y1="'+ly+'" x2="'+tx+'" y2="'+ty+'" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-ind)"/>';
+      }else{
+        ih+='<line x1="'+tx+'" y1="'+ty+'" x2="'+lx+'" y2="'+ly+'" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-ind)"/>';
+      }
+      ih+='<g>';
+      ih+='<rect x="'+(ix-bw/2)+'" y="'+(iy-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="3" fill="var(--ind-fill)" stroke="var(--ind-stroke)" stroke-width="1.2"/>';
+      ih+='<text x="'+ix+'" y="'+(iy+4)+'" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ind-ink)">'+esc(DATA.cols[colIdx]||('x'+colIdx))+'</text>';
+      ih+='</g>';
+    });
+  });
+  layerInd.innerHTML=ih;
+
+  // Latent variable circles (SmartPLS style)
+  let nh='';
+  MODEL.constructs.forEach((c,i)=>{
+    const sel=i===SELECTED;
+    const stroke=c.mode==='formative'?'var(--warn)':'var(--accent)';
+    const fill=c.mode==='formative'?'var(--lv-form-fill)':'var(--lv-ref-fill)';
+    const maxCh=c.name.length>18?10:11;
+    const fSize=c.name.length>14?10:11;
+    const labelY=c.name.length>11?-6:1;
+    const subY=c.name.length>11?22:16;
+    nh+='<g class="lv-node'+(TOOL==='connect'?' connect-mode':'')+(sel?' node-selected':'')+'" data-idx="'+i+'" transform="translate('+c.x+','+c.y+')">';
+    nh+='<circle r="'+NODE_R+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.4"/>';
+    nh+=renderSvgLabel(c.name, 0, labelY, fSize, 'var(--lv-ink)', maxCh, 11.5);
+    nh+='<text y="'+subY+'" text-anchor="middle" font-size="9.5" fill="var(--lv-sub)">'+c.cols.length+' ind · '+(c.mode==='reflective'?'A':'B')+'</text>';
+    nh+='</g>';
+  });
+  layerNodes.innerHTML=nh;
+
+  layerNodes.querySelectorAll('.lv-node').forEach(g=>{
+    g.onpointerdown=e=>{
+      e.stopPropagation();
+      const idx=+g.dataset.idx;
+      SELECTED=idx;
+      const pt=svgPoint(e);
+      if(TOOL==='connect' || e.shiftKey){
+        dragState={type:'connect',idx,mx:pt.x,my:pt.y};
+      }else{
+        const c=MODEL.constructs[idx];
+        dragState={type:'node',idx,ox:pt.x-c.x,oy:pt.y-c.y};
+      }
+      g.setPointerCapture(e.pointerId);
+      renderInspector();
+      renderCanvas();
+    };
+  });
+}
+
+const builderSVG=$('builderSVG');
+builderSVG.onpointermove=e=>{
+  if(!dragState)return;
+  const pt=svgPoint(e);
+  if(dragState.type==='node'){
+    const c=MODEL.constructs[dragState.idx];
+    c.x=Math.max(48,Math.min(852,pt.x-dragState.ox));
+    c.y=Math.max(48,Math.min(442,pt.y-dragState.oy));
+    renderCanvas();
+  }else if(dragState.type==='connect'){
+    const a=MODEL.constructs[dragState.idx];
+    $('layerTemp').innerHTML='<path d="M'+a.x+','+a.y+' L'+pt.x+','+pt.y+'" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr-temp)"/>';
+  }
+};
+builderSVG.onpointerup=e=>{
+  if(!dragState)return;
+  if(dragState.type==='connect'){
+    const pt=svgPoint(e);
+    let target=-1;
+    MODEL.constructs.forEach((c,i)=>{if(i!==dragState.idx && Math.hypot(pt.x-c.x,pt.y-c.y)<=NODE_R+12) target=i;});
+    if(target>=0){
+      if(!MODEL.paths.some(p=>p.from===dragState.idx&&p.to===target)){
+        MODEL.paths.push({from:dragState.idx,to:target});
+        toast('Path added: '+MODEL.constructs[dragState.idx].name+' → '+MODEL.constructs[target].name);
+      }
+    }
+    $('layerTemp').innerHTML='';
+    renderAllModelUI();
+  }
+  dragState=null;
+};
+builderSVG.onclick=()=>{if(!dragState){SELECTED=-1;renderInspector();renderCanvas();}};
+
+function renderInspector(){
+  const bar=$('inspectorBar');
+  if(SELECTED<0||!MODEL.constructs[SELECTED]){
+    bar.innerHTML='<span class="muted">Click a construct on the canvas to rename, switch Reflective/Formative mode, rotate its indicators, or delete it.</span>';
+    return;
+  }
+  const c=MODEL.constructs[SELECTED];
+  bar.innerHTML=
+    '<b>Selected:</b> '+
+    '<input type="text" id="inspName" value="'+esc(c.name)+'" style="width:140px;padding:4px 8px;font-size:12.5px"> '+
+    '<select id="inspMode" style="padding:4px 7px;font-size:12.5px"><option value="reflective"'+(c.mode==='reflective'?' selected':'')+'>Reflective (Mode A)</option><option value="formative"'+(c.mode==='formative'?' selected':'')+'>Formative (Mode B)</option></select> '+
+    '<button class="btn sec small" id="inspRotate">↻ Side: '+c.side+'</button> '+
+    '<button class="btn danger small" id="inspDel">Delete construct</button>';
+  $('inspName').onchange=()=>{c.name=$('inspName').value.trim()||c.name;renderAllModelUI();};
+  $('inspMode').onchange=()=>{c.mode=$('inspMode').value;renderAllModelUI();};
+  $('inspRotate').onclick=()=>{
+    const sides=['left','top','right','bottom'];
+    c.side=sides[(sides.indexOf(c.side)+1)%4];
+    renderInspector();renderCanvas();
+  };
+  $('inspDel').onclick=()=>{deleteConstruct(SELECTED);SELECTED=-1;renderInspector();};
+}
+
+function deleteConstruct(i){
+  MODEL.constructs.splice(i,1);
+  MODEL.paths=MODEL.paths.filter(p=>p.from!==i&&p.to!==i);
+  MODEL.paths.forEach(p=>{if(p.from>i)p.from--;if(p.to>i)p.to--;});
+  renderAllModelUI();
+}
+function toggleInd(ci,colIdx,on){
+  const c=MODEL.constructs[ci];
+  if(on){if(!c.cols.includes(colIdx))c.cols.push(colIdx);}
+  else c.cols=c.cols.filter(x=>x!==colIdx);
+  renderAllModelUI();
+}
+function deletePath(i){MODEL.paths.splice(i,1);renderAllModelUI();}
+
+function renderOverviewCards(){
+  const el=$('constructs');
+  el.innerHTML=MODEL.constructs.map((c,i)=>{
+    const inds=DATA.cols.map((cn,ci)=>'<label><input type="checkbox" '+(c.cols.includes(ci)?'checked':'')+' onchange="toggleInd('+i+','+ci+',this.checked)"> '+esc(cn)+'</label>').join('');
+    return '<div class="concard"><h4>'+esc(c.name)+' <span class="badge '+(c.mode==='reflective'?'ok':'warn')+'">'+c.mode+'</span> <span style="cursor:pointer;color:var(--bad)" onclick="deleteConstruct('+i+')" title="delete">✕</span></h4><div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">'+c.cols.length+' indicators</div><div class="indlist">'+inds+'</div></div>';
+  }).join('')||'<p class="hint">No constructs yet — drag an indicator onto the canvas or click "+ Construct".</p>';
+  $('pathsList').innerHTML=MODEL.paths.map((p,i)=>{
+    const f=MODEL.constructs[p.from],t=MODEL.constructs[p.to];
+    return '<span class="p">'+esc(f.name)+' → '+esc(t.name)+' <span class="x" onclick="deletePath('+i+')">✕</span></span>';
+  }).join('')||'<span class="hint" style="color:var(--muted)">No paths defined yet.</span>';
+
+  const w=[];const used=new Set();
+  MODEL.constructs.forEach(c=>{
+    if(c.cols.length===0)w.push('"'+c.name+'" has no indicators');
+    c.cols.forEach(x=>{if(used.has(x))w.push('Column "'+DATA.cols[x]+'" assigned to multiple constructs');used.add(x);});
+  });
+  $('conWarning').classList.toggle('hidden',w.length===0);
+  $('conWarning').textContent=w.length?'⚠ '+w.join(' · '):'';
+}
+
+function renderAllModelUI(){
+  renderIndicatorPalette();
+  renderCanvas();
+  renderInspector();
+  renderOverviewCards();
+}
+
+/* ================= RESULTS PATH DIAGRAM ================= */
+function drawPathDiagram(){
+  const R=RESULT;if(!R)return;
+  const cs=getComputedStyle(document.documentElement);
+  const ink=cs.getPropertyValue('--ink').trim(), mut=cs.getPropertyValue('--muted').trim(), ok=cs.getPropertyValue('--ok').trim(), chip=cs.getPropertyValue('--chip').trim();
+  let h='<svg viewBox="0 0 900 490" style="width:100%;max-width:920px;background:var(--bg);border-radius:12px;border:1.5px solid var(--line)">';
+  h+='<defs><marker id="arr2" markerWidth="10" markerHeight="10" refX="8.5" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" fill="'+ok+'"/></marker></defs>';
+  R.model.paths.forEach(([f,t])=>{
+    const a=MODEL.constructs[f], b=MODEL.constructs[t];
+    if(!a||!b)return;
+    const e=R.structural.find(s=>s.from===f&&s.to===t);
+    const dx=b.x-a.x, dy=b.y-a.y, dist=Math.hypot(dx,dy)||1;
+    const x1=a.x+(dx/dist)*NODE_R, y1=a.y+(dy/dist)*NODE_R;
+    const x2=b.x-(dx/dist)*(NODE_R+4), y2=b.y-(dy/dist)*(NODE_R+4);
+    h+='<path d="M'+x1+','+y1+' L'+x2+','+y2+'" fill="none" stroke="'+ok+'" stroke-width="'+(1.6+3.0*Math.abs(e.beta))+'" opacity=".9" marker-end="url(#arr2)"/>';
+    const mx=(x1+x2)/2, my=(y1+y2)/2-8;
+    h+='<text x="'+mx+'" y="'+my+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="'+ink+'">'+fmt(e.beta)+stars(e.p)+'</text>';
+  });
+  MODEL.constructs.forEach((c,i)=>{
+    const r2=R.R2[i], q2=R.q2.Q2[i];
+    h+='<circle cx="'+c.x+'" cy="'+c.y+'" r="'+NODE_R+'" fill="var(--lv-ref-fill)" stroke="'+ok+'" stroke-width="2.4"/>';
+    const dMaxCh=c.name.length>18?10:11;
+    const dSize=c.name.length>14?10:11;
+    const hasStats=(r2!==null&&r2!==undefined)||(q2!==null&&q2!==undefined);
+    const dLabelY=hasStats?(c.name.length>11?c.y-12:c.y-6):(c.name.length>11?c.y:c.y+3);
+    h+=renderSvgLabel(c.name, c.x, dLabelY, dSize, 'var(--lv-ink)', dMaxCh, 11);
+    if(r2!==null&&r2!==undefined) h+='<text x="'+c.x+'" y="'+(c.y+(c.name.length>11?16:11))+'" text-anchor="middle" font-size="9.5" fill="var(--lv-sub)">R²='+fmt(r2)+'</text>';
+    if(q2!==null&&q2!==undefined) h+='<text x="'+c.x+'" y="'+(c.y+(c.name.length>11?27:23))+'" text-anchor="middle" font-size="9.5" fill="var(--lv-sub)">Q²='+fmt(q2)+'</text>';
+  });
+  h+='</svg>';
+  $('pathDiagram').innerHTML=h;
+}
+
+/* ================= RUN ================= */
+let running=false;
+$('btnRun').onclick=async()=>{
+  if(running)return;
+  try{
+    const errors=validate();
+    if(errors.length){toast('⚠ '+errors[0]);return;}
+    running=true;$('btnRun').disabled=true;$('runProgress').classList.remove('hidden');
+    const opts={
+      scheme:$('optScheme').value,
+      maxIter:Math.max(50,+($('optIter').value)||300),
+      tol:Math.max(1e-10,parseFloat($('optTol').value)||1e-7)
+    };
+    const B=Math.min(5000,Math.max(100,+($('optBoot').value)||500));
+    const D=Math.min(12,Math.max(5,+($('optD').value)||7));
+    const {Z}=standardize(DATA.rows);
+    const blocks=MODEL.constructs.map(c=>({name:c.name,cols:c.cols,mode:c.mode}));
+    const paths=MODEL.paths.map(p=>[p.from,p.to]);
+    const prog=(p,t)=>{$('progBar').style.width=p+'%';$('progText').textContent=t;};
+
+    prog(2,'Estimating PLS path model…');await tick();
+    const full=runPLS(Z,blocks,paths,opts);
+
+    const chains=[];
+    paths.forEach(([a,b])=>paths.forEach(([c,d])=>{if(b===c&&a!==d)chains.push([a,b,d]);}));
+
+    const paramNames=[],paramIdx=[];
+    paths.forEach(([f,t])=>{paramNames.push('β: '+blocks[f].name+'→'+blocks[t].name);paramIdx.push({type:'path',f,t});});
+    blocks.forEach((b,j)=>b.cols.forEach((c,k)=>{paramNames.push('λ: '+DATA.cols[c]);paramIdx.push({type:'load',j,k});}));
+    chains.forEach((ch,ci)=>{paramNames.push('ind: '+ci);paramIdx.push({type:'ind',ch});});
+
+    prog(8,'Running '+B+' bootstrap resamples…');
+    const samples=paramNames.map(()=>[]);
+    const rng=mulberry32(Date.now()%2147483647);
+    const n=Z.length;
+    for(let b=0;b<B;b++){
+      const idx=resampleIdx(n,rng);
+      const Zb=idx.map(i=>Z[i]);
+      let r;try{r=runPLS(Zb,blocks,paths,opts);}catch(e){continue;}
+      paramIdx.forEach((p,pi)=>{
+        if(p.type==='path'){const c=r.coefs[p.t];const k=c?c.preds.indexOf(p.f):-1;samples[pi].push(k>=0?c.beta[k]:0);}
+        else if(p.type==='load'){samples[pi].push(r.loadings[p.j][p.k]);}
+        else{
+          const getB=(f,t)=>{const c=r.coefs[t];const k=c?c.preds.indexOf(f):-1;return k>=0?c.beta[k]:0;};
+          samples[pi].push(getB(p.ch[0],p.ch[1])*getB(p.ch[1],p.ch[2]));
+        }
+      });
+      if(b%25===0){prog(8+80*b/B,'Bootstrap '+b+' / '+B);await tick();}
+    }
+
+    const stats=samples.map((arr,i)=>{
+      const m=arr.reduce((a,x)=>a+x,0)/arr.length;
+      const se=arr.length>1?Math.sqrt(arr.reduce((a,x)=>a+(x-m)*(x-m),0)/(arr.length-1)):NaN;
+      const pInfo=paramIdx[i];
+      let est;
+      if(pInfo.type==='path') est=full.coefs[pInfo.t].beta[full.coefs[pInfo.t].preds.indexOf(pInfo.f)];
+      else if(pInfo.type==='load') est=full.loadings[pInfo.j][pInfo.k];
+      else{
+        const getB=(f,t)=>full.coefs[t].beta[full.coefs[t].preds.indexOf(f)];
+        est=getB(pInfo.ch[0],pInfo.ch[1])*getB(pInfo.ch[1],pInfo.ch[2]);
+      }
+      const z=se>0?est/se:NaN;
+      return {name:paramNames[i],est,se,z,p:isNaN(z)?NaN:pvalFromZ(z)};
+    });
+
+    prog(90,'Running Q² blindfolding (D = '+D+')…');await tick();
+    const q2=computeQ2Blindfolding(Z,blocks,paths,opts,D);
+
+    prog(97,'Computing quality criteria…');await tick();
+    RESULT=assembleResults(full,blocks,paths,Z,stats,opts,B,D,q2,chains);
+    renderResults();
+    prog(100,'Done ✔');setTimeout(()=>$('runProgress').classList.add('hidden'),1200);
+  }catch(e){toast('⚠ '+e.message);console.error(e);$('runProgress').classList.add('hidden');}
+  finally{running=false;$('btnRun').disabled=false;}
+};
+const tick=()=>new Promise(r=>setTimeout(r,0));
+function validate(){
+  const e=[];
+  if(!DATA.rows.length)e.push('Load data first (tab 1)');
+  if(MODEL.constructs.length<2)e.push('Define at least two constructs');
+  MODEL.constructs.forEach(c=>{if(!c.cols.length)e.push('Construct "'+c.name+'" has no indicators');});
+  if(!MODEL.paths.length)e.push('Define at least one structural path');
+  return e;
+}
+function assembleResults(full,blocks,paths,Z,stats,opts,B,D,q2,chains){
+  const J=blocks.length,names=blocks.map(b=>b.name);
+  const structural=paths.map(([f,t])=>{
+    const c=full.coefs[t], k=c.preds.indexOf(f), beta=c.beta[k];
+    const st=stats.find(s=>s.name==='β: '+names[f]+'→'+names[t]);
+    const ex=runPLS(Z,blocks,paths,Object.assign({},opts,{skipStructEdge:[f,t]}));
+    const r2ex=ex.R2[t]||0;
+    const f2=(full.R2[t]-r2ex)/(1-full.R2[t]);
+    return {from:f,to:t,beta,se:st.se,z:st.z,p:st.p,f2,r2:full.R2[t]};
+  });
+  const measurement=[];
+  blocks.forEach((b,j)=>b.cols.forEach((col,k)=>{
+    const st=stats.find(s=>s.name==='λ: '+DATA.cols[col]);
+    measurement.push({lv:b.name,ind:DATA.cols[col],weight:full.W[j][k],loading:full.loadings[j][k],se:st.se,z:st.z,p:st.p});
+  }));
+  const rel=reliability(Z,blocks,full).map((r,i)=>Object.assign(r,{mode:blocks[i].mode}));
+  const lvc=lvCorrelations(full,J);
+  const h=htmtMatrix(Z,blocks);
+  const indirect=chains.map((ch,ci)=>{
+    const st=stats.find(s=>s.name==='ind: '+ci);
+    return {chain:ch.map(i=>names[i]).join(' → '),est:st.est,se:st.se,z:st.z,p:st.p};
+  });
+  return {model:{names,blocks,paths},opts,B,D,n:DATA.rows.length,
+    R2:full.R2,adjR2:full.R2.map((r,j)=>r===null?null:1-(1-r)*(DATA.rows.length-1)/(DATA.rows.length-(full.coefs[j]?full.coefs[j].preds.length:0)-1)),
+    q2,scores:full.scores,iterations:full.iterations,structural,measurement,rel,lvc,htmt:{idx:h.idx,map:h.M},indirect,stats};
+}
+
+/* ================= RENDER RESULTS ================= */
+function badgeFor(p){if(isNaN(p))return '';return p<.05?'<span class="badge ok">sig</span>':'<span class="badge bad">n.s.</span>';}
+function badgeQ2(q){
+  if(q===null||q===undefined||isNaN(q))return '—';
+  if(q>=0.5)return '<span class="badge ok">Large (&gt;.50)</span>';
+  if(q>=0.25)return '<span class="badge ok">Medium (&gt;.25)</span>';
+  if(q>0)return '<span class="badge warn">Small (&gt;0)</span>';
+  return '<span class="badge bad">None (≤0)</span>';
+}
+/* ================= RESEARCH-GRADE INTERPRETATION ================= */
+function buildInterpretation(R){
+  const findings=[];
+  const proseParts=[];
+  const names=R.model.names;
+
+  // 1. Measurement model (reflective reliability & AVE)
+  const refRel=R.rel.filter(r=>r.mode==='reflective');
+  const lowAlpha=refRel.filter(r=>!isNaN(r.alpha)&&r.alpha<.70);
+  const lowRho=refRel.filter(r=>!isNaN(r.rho)&&r.rho<.70);
+  const lowAVE=refRel.filter(r=>!isNaN(r.ave)&&r.ave<.50);
+  const lowLoad=R.measurement.filter(m=>{
+    const blk=R.model.blocks.find(b=>b.name===m.lv);
+    return blk && blk.mode==='reflective' && Math.abs(m.loading)<.708;
+  });
+
+  let measStatus='ok', measSummary='Reflective constructs meet standard internal consistency (α, ρc ≥ .70) and convergent validity (AVE ≥ .50) benchmarks.';
+  if(lowAVE.length || lowRho.length){
+    measStatus='bad';
+    measSummary='Convergent validity or composite reliability flags detected: '+(lowRho.length?'low ρc in '+lowRho.map(x=>x.name).join(', ')+'; ':'')+(lowAVE.length?'AVE < .50 in '+lowAVE.map(x=>x.name).join(', '):'');
+  }else if(lowAlpha.length || lowLoad.length){
+    measStatus='warn';
+    measSummary='Acceptable with caveats: '+(lowAlpha.length?'Cronbach α < .70 in '+lowAlpha.map(x=>x.name).join(', ')+' (verify ρc); ':'')+(lowLoad.length?lowLoad.length+' indicator loading(s) < .708 (inspect for retention if AVE ≥ .50).':'');
+  }
+  findings.push({title:'Measurement Model (Reflective)',status:measStatus,body:measSummary});
+
+  const relTxt=refRel.map(r=>r.name+' (α = '+fmt(r.alpha,2)+', ρc = '+fmt(r.rho,2)+', AVE = '+fmt(r.ave,2)+')').join('; ');
+  proseParts.push('Measurement Model Assessment: For the reflective constructs (n = '+R.n+'), '+ (relTxt||'no reflective constructs were specified') +'. '+measSummary);
+
+  // 2. Discriminant validity (HTMT & Fornell-Larcker)
+  const htmtFlags=[];
+  const hi=R.htmt.idx;
+  for(let x=0;x<hi.length;x++){
+    for(let y=x+1;y<hi.length;y++){
+      const v=R.htmt.map[x][y];
+      if(v>=.90) htmtFlags.push(names[hi[x]]+'–'+names[hi[y]]+' ('+fmt(v,2)+' ≥ .90)');
+      else if(v>=.85) htmtFlags.push(names[hi[x]]+'–'+names[hi[y]]+' ('+fmt(v,2)+' ≥ .85)');
+    }
+  }
+  const flViolations=[];
+  const relAVE=R.rel.map(r=>Math.sqrt(Math.max(r.ave,0)));
+  for(let i=0;i<names.length;i++){
+    for(let j=0;j<names.length;j++){
+      if(i!==j && Math.abs(R.lvc[i][j])>=relAVE[i] && R.model.blocks[i].mode==='reflective'){
+        flViolations.push(names[i]+' vs '+names[j]);
+      }
+    }
+  }
+  const dvStatus=htmtFlags.some(s=>s.includes('≥ .90'))||flViolations.length?'bad':(htmtFlags.length?'warn':'ok');
+  const dvBody=dvStatus==='ok'
+    ?'HTMT ratios are below .85 and Fornell–Larcker √AVE values exceed inter-construct correlations, supporting discriminant validity.'
+    :'Discriminant validity concerns: '+(htmtFlags.length?'HTMT flags: '+htmtFlags.join(', ')+'. ':'')+(flViolations.length?'Fornell–Larcker overlaps: '+flViolations.join(', ')+'.':'');
+  findings.push({title:'Discriminant Validity',status:dvStatus,body:dvBody});
+  proseParts.push('Discriminant Validity: '+dvBody);
+
+  // 3. Structural model (β, p, f²)
+  const sigPaths=R.structural.filter(s=>s.p<.05);
+  const nsPaths=R.structural.filter(s=>!(s.p<.05));
+  const f2Class=f=>f>=.35?'large':(f>=.15?'medium':(f>=.02?'small':'negligible'));
+  const pathLines=R.structural.map(s=>{
+    const fn=names[s.from], tn=names[s.to];
+    const sigTxt=s.p<.05?('supported (β = '+fmt(s.beta,2)+stars(s.p)+', z = '+fmt(s.z,2)+', p = '+fmt(s.p,3)+', f² = '+fmt(s.f2,2)+' ['+f2Class(s.f2)+'])'):('not supported (β = '+fmt(s.beta,2)+', z = '+fmt(s.z,2)+', p = '+fmt(s.p,3)+', f² = '+fmt(s.f2,2)+')');
+    return fn+' → '+tn+' is '+sigTxt;
+  });
+  const structStatus=sigPaths.length===R.structural.length?'ok':(sigPaths.length>0?'warn':'bad');
+  findings.push({
+    title:'Structural Paths & Effect Sizes',
+    status:structStatus,
+    body:sigPaths.length+' of '+R.structural.length+' hypothesized paths are statistically significant (p < .05, normal-approx from '+R.B+' bootstrap resamples). '+pathLines.join('; ')+'.'
+  });
+  proseParts.push('Structural Model Evaluation: Using '+R.B+' bootstrap resamples (normal-approximation z and two-tailed p values; '+R.opts.scheme+' inner weighting), '+pathLines.join('; ')+'. Note: non-parametric percentile/BCa CIs are recommended alongside normal-approx p values in final journal submissions.');
+
+  // 4. Mediation / indirect effects
+  let medProse='';
+  if(R.indirect.length){
+    const sigMed=R.indirect.filter(x=>x.p<.05);
+    const medDetails=R.indirect.map(x=>x.chain+' (indirect β = '+fmt(x.est,2)+stars(x.p)+', SE = '+fmt(x.se,2)+', p = '+fmt(x.p,3)+')');
+    findings.push({
+      title:'Mediation (Indirect Effects)',
+      status:sigMed.length?'ok':'warn',
+      body:sigMed.length+' of '+R.indirect.length+' two-step indirect chains reached statistical significance: '+medDetails.join('; ')+'.'
+    });
+    medProse='Mediation Analysis: Evaluated 2-step specific indirect effects; '+medDetails.join('; ')+'.';
+    proseParts.push(medProse);
+  }
+
+  // 5. Explanatory & predictive power (R², Q²)
+  const endoParts=[];
+  R.R2.forEach((r2,i)=>{
+    if(r2===null)return;
+    const r2Lbl=r2>=.67?'substantial':(r2>=.33?'moderate':(r2>=.19?'weak':'very weak'));
+    const q2=R.q2.Q2[i];
+    const q2Txt=(q2!==null&&!isNaN(q2))?(', Q² = '+fmt(q2,2)):'';
+    endoParts.push(names[i]+' (R² = '+fmt(r2,2)+' ['+r2Lbl+'], adj. R² = '+fmt(R.adjR2[i],2)+q2Txt+')');
+  });
+  const fitBody=endoParts.length
+    ?'Endogenous explanatory/predictive power: '+endoParts.join('; ')+'. Blindfolding omission distance D = '+R.D+' (converged in '+R.iterations+' iterations).'
+    :'No endogenous constructs in model.';
+  findings.push({title:'Explanatory (R²) & Predictive Relevance (Q²)',status:endoParts.length?'ok':'warn',body:fitBody});
+  proseParts.push('Model Explanatory & Predictive Power: '+fitBody);
+
+  const badgeCls=s=>s==='ok'?'ok':(s==='warn'?'warn':'bad');
+  const badgeTxt=s=>s==='ok'?'PASS':(s==='warn'?'REVIEW':'FLAG');
+  $('interpCards').innerHTML='<div class="constructs">'+findings.map(f=>
+    '<div class="concard"><h4>'+esc(f.title)+' <span class="badge '+badgeCls(f.status)+'">'+badgeTxt(f.status)+'</span></h4><div style="font-size:12.5px;line-height:1.45;color:var(--ink)">'+esc(f.body)+'</div></div>'
+  ).join('')+'</div>';
+
+  const prose=proseParts.join('\n\n');
+  $('interpProse').value=prose;
+  return {findings,prose};
+}
+
+function renderResults(){
+  $('resultsArea').classList.remove('hidden');
+  drawPathDiagram();
+  const S=RESULT.structural;
+  let h='<table><tr><th>Path</th><th class="num">β</th><th class="num">SE (boot)</th><th class="num">z</th><th class="num">p (norm)</th><th></th><th class="num">f²</th><th class="num">R² (target)</th></tr>';
+  S.forEach(s=>{h+='<tr><td>'+esc(RESULT.model.names[s.from])+' → '+esc(RESULT.model.names[s.to])+'</td><td class="num sig">'+fmt(s.beta)+stars(s.p)+'</td><td class="num">'+fmt(s.se)+'</td><td class="num">'+fmt(s.z)+'</td><td class="num">'+fmt(s.p)+'</td><td>'+badgeFor(s.p)+'</td><td class="num">'+fmt(s.f2)+'</td><td class="num">'+fmt(s.r2)+'</td></tr>';});
+  $('tblStructural').innerHTML=h+'</table>';
+
+  h='<table><tr><th>Construct</th><th>Indicator</th><th class="num">Outer weight</th><th class="num">Loading</th><th class="num">SE</th><th class="num">z</th><th class="num">p (norm)</th><th></th></tr>';
+  RESULT.measurement.forEach(m=>{const good=Math.abs(m.loading)>=.708;h+='<tr><td>'+esc(m.lv)+'</td><td>'+esc(m.ind)+'</td><td class="num">'+fmt(m.weight)+'</td><td class="num '+(good?'sig':'')+'">'+fmt(m.loading)+'</td><td class="num">'+fmt(m.se)+'</td><td class="num">'+fmt(m.z)+'</td><td class="num">'+fmt(m.p)+'</td><td>'+(good?'<span class="badge ok">≥ .708</span>':'<span class="badge warn">low</span>')+'</td></tr>';});
+  $('tblMeasurement').innerHTML=h+'</table>';
+
+  h='<table><tr><th>Construct</th><th>Type</th><th class="num">Indicators</th><th class="num">Cronbach α</th><th class="num">rho_c (CR)</th><th class="num">AVE</th><th class="num">√AVE</th><th class="num">Mean loading</th></tr>';
+  RESULT.rel.forEach(r=>{h+='<tr><td>'+esc(r.name)+'</td><td>'+r.mode+'</td><td class="num">'+r.k+'</td><td class="num">'+fmt(r.alpha)+'</td><td class="num">'+fmt(r.rho)+'</td><td class="num '+(r.ave>=.5?'sig':'')+'">'+fmt(r.ave)+'</td><td class="num">'+fmt(Math.sqrt(Math.max(r.ave,0)))+'</td><td class="num">'+fmt(r.meanLoading)+'</td></tr>';});
+  $('tblReliability').innerHTML=h+'</table>';
+
+  const J=RESULT.model.names.length, relAVE=RESULT.rel.map(r=>Math.sqrt(Math.max(r.ave,0)));
+  h='<h2 style="font-size:14.5px;margin:4px 0 8px">Fornell–Larcker criterion</h2><table><tr><th></th>'+RESULT.model.names.map(nm=>'<th class="num">'+esc(nm)+'</th>').join('')+'</tr>';
+  for(let i=0;i<J;i++){h+='<tr><td><b>'+esc(RESULT.model.names[i])+'</b></td>';for(let j=0;j<J;j++){const v=i===j?relAVE[i]:RESULT.lvc[i][j];h+='<td class="num'+(i===j?' sig':'')+'">'+fmt(v)+'</td>';}h+='</tr>';}
+  $('tblFL').innerHTML=h+'</table>';
+
+  const hi=RESULT.htmt.idx;
+  h='<h2 style="font-size:14.5px;margin:18px 0 8px">HTMT ratio</h2><table><tr><th></th>'+hi.map(i=>'<th class="num">'+esc(RESULT.model.names[i])+'</th>').join('')+'</tr>';
+  hi.forEach((ix,x)=>{h+='<tr><td><b>'+esc(RESULT.model.names[ix])+'</b></td>';hi.forEach((iy,y)=>{const v=RESULT.htmt.map[x][y];const cls=x===y?'':(v<.85?'sig':'');h+='<td class="num '+cls+'">'+fmt(v)+'</td>';});h+='</tr>';});
+  $('tblHTMT').innerHTML=h+'</table>';
+
+  if(RESULT.indirect.length){
+    h='<table><tr><th>Chain</th><th class="num">Indirect effect</th><th class="num">SE (boot)</th><th class="num">z</th><th class="num">p (norm)</th><th></th></tr>';
+    RESULT.indirect.forEach(i2=>{h+='<tr><td>'+esc(i2.chain)+'</td><td class="num sig">'+fmt(i2.est)+stars(i2.p)+'</td><td class="num">'+fmt(i2.se)+'</td><td class="num">'+fmt(i2.z)+'</td><td class="num">'+fmt(i2.p)+'</td><td>'+badgeFor(i2.p)+'</td></tr>';});
+    $('tblIndirect').innerHTML=h+'</table>';
+  }else $('tblIndirect').innerHTML='<p class="hint">No indirect (mediation) chains of length 2 in this model.</p>';
+
+  let f='<table><tr><th>Construct</th><th class="num">R²</th><th class="num">Adj. R²</th><th class="num">SSO</th><th class="num">SSE</th><th class="num">Q² (= 1 − SSE/SSO)</th><th>Predictive relevance</th></tr>';
+  RESULT.R2.forEach((r,i)=>{
+    if(r===null)return;
+    const q=RESULT.q2.Q2[i];
+    f+='<tr><td>'+esc(RESULT.model.names[i])+'</td><td class="num sig">'+fmt(r)+'</td><td class="num">'+fmt(RESULT.adjR2[i])+'</td><td class="num">'+fmt(RESULT.q2.SSO[i],1)+'</td><td class="num">'+fmt(RESULT.q2.SSE[i],1)+'</td><td class="num sig">'+fmt(q)+'</td><td>'+badgeQ2(q)+'</td></tr>';
+  });
+  f+='</table><p class="hint" style="margin-top:10px">n = '+RESULT.n+' · converged in '+RESULT.iterations+' iterations · '+RESULT.B+' bootstrap resamples (normal-approx p-values) · blindfolding D = '+RESULT.D+' · '+RESULT.opts.scheme+' scheme.</p>';
+  f+='<h2 style="font-size:14.5px;margin:16px 0 8px">Latent variable correlations</h2><table><tr><th></th>'+RESULT.model.names.map(nm=>'<th class="num">'+esc(nm)+'</th>').join('')+'</tr>';
+  for(let i=0;i<J;i++){f+='<tr><td><b>'+esc(RESULT.model.names[i])+'</b></td>';for(let j=0;j<J;j++)f+='<td class="num">'+fmt(RESULT.lvc[i][j])+'</td>';f+='</tr>';}
+  $('tblFit').innerHTML=f+'</table>';
+  RESULT.interpretation=buildInterpretation(RESULT);
+
+  document.querySelector('[data-tab="results"]').click();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.result-tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.result-tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  ['structural','measurement','reliability','discriminant','indirect','fit','interpretation'].forEach(r=>$('rpanel-'+r).classList.toggle('hidden',r!==b.dataset.r));
+});
+
+/* ================= EXPORT ================= */
+$('btnCopyInterp').onclick=()=>{
+  if(!RESULT||!RESULT.interpretation)return toast('⚠ Run the analysis first');
+  navigator.clipboard?.writeText(RESULT.interpretation.prose).then(()=>toast('Copied manuscript prose')).catch(()=>toast('Select and copy from the box'));
+};
+
+function download(name,content,mime){const b=new Blob([content],{type:mime||'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);}
+function csvEsc(s){return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+$('expStructural').onclick=()=>{
+  if(!RESULT)return toast('⚠ Run the analysis first');
+  const rows=[['from','to','beta','SE','z','p_norm','f2','R2']];
+  RESULT.structural.forEach(s=>rows.push([RESULT.model.names[s.from],RESULT.model.names[s.to],s.beta,s.se,s.z,s.p,s.f2,s.r2]));
+  download('structural_model.csv',rows.map(r=>r.map(csvEsc).join(',')).join('\n'),'text/csv');
+};
+$('expMeasurement').onclick=()=>{
+  if(!RESULT)return toast('⚠ Run the analysis first');
+  const rows=[['construct','indicator','outer_weight','loading','SE','z','p_norm']];
+  RESULT.measurement.forEach(m=>rows.push([m.lv,m.ind,m.weight,m.loading,m.se,m.z,m.p]));
+  download('measurement_model.csv',rows.map(r=>r.map(csvEsc).join(',')).join('\n'),'text/csv');
+};
+$('expJSON').onclick=()=>{
+  if(!RESULT)return toast('⚠ Run the analysis first');
+  download('plssem_results.json',JSON.stringify(RESULT,(k,v)=>typeof v==='number'?Math.round(v*1e6)/1e6:v,2),'application/json');
+};
+$('expAll').onclick=()=>{
+  if(!RESULT)return toast('⚠ Run the analysis first');
+  let r='PLS-SEM STUDIO — FULL REPORT\n'+'='.repeat(60)+'\nGenerated: '+new Date().toLocaleString()+'\n';
+  r+='n = '+RESULT.n+', '+RESULT.B+' bootstrap resamples (normal-approx p), D = '+RESULT.D+', '+RESULT.opts.scheme+' scheme, converged in '+RESULT.iterations+' iterations\n\n';
+  r+='STRUCTURAL MODEL\n'+'-'.repeat(40)+'\nPath\tbeta\tSE\tz\tp_norm\tf2\tR2\n';
+  RESULT.structural.forEach(s=>{r+=[RESULT.model.names[s.from]+' -> '+RESULT.model.names[s.to],fmt(s.beta),fmt(s.se),fmt(s.z),fmt(s.p),fmt(s.f2),fmt(s.r2)].join('\t')+'\n';});
+  r+='\nPREDICTIVE RELEVANCE (Q2 BLINDFOLDING)\n'+'-'.repeat(40)+'\nConstruct\tR2\tAdj_R2\tSSO\tSSE\tQ2\n';
+  RESULT.R2.forEach((r2,i)=>{if(r2!==null)r+=[RESULT.model.names[i],fmt(r2),fmt(RESULT.adjR2[i]),fmt(RESULT.q2.SSO[i],1),fmt(RESULT.q2.SSE[i],1),fmt(RESULT.q2.Q2[i])].join('\t')+'\n';});
+  r+='\nMEASUREMENT MODEL\n'+'-'.repeat(40)+'\nLV\tIndicator\tWeight\tLoading\tSE\tz\tp_norm\n';
+  RESULT.measurement.forEach(m=>{r+=[m.lv,m.ind,fmt(m.weight),fmt(m.loading),fmt(m.se),fmt(m.z),fmt(m.p)].join('\t')+'\n';});
+  r+='\nRELIABILITY & CONVERGENT VALIDITY\n'+'-'.repeat(40)+'\nConstruct\tType\tk\talpha\trho_c\tAVE\n';
+  RESULT.rel.forEach(x=>{r+=[x.name,x.mode,x.k,fmt(x.alpha),fmt(x.rho),fmt(x.ave)].join('\t')+'\n';});
+  r+='\nSPECIFIC INDIRECT EFFECTS\n'+'-'.repeat(40)+'\nChain\test\tSE\tz\tp_norm\n';
+  RESULT.indirect.forEach(i2=>{r+=[i2.chain,fmt(i2.est),fmt(i2.se),fmt(i2.z),fmt(i2.p)].join('\t')+'\n';});
+  if(RESULT.interpretation){
+    r+='\nRESEARCH-GRADE INTERPRETATION\n'+'-'.repeat(40)+'\n';
+    RESULT.interpretation.findings.forEach(f=>{r+='['+f.status.toUpperCase()+'] '+f.title+': '+f.body+'\n';});
+    r+='\nDRAFT RESULTS PROSE\n'+'-'.repeat(40)+'\n'+RESULT.interpretation.prose+'\n';
+  }
+  download('plssem_report.txt',r);
+};
+
+/* init */
+renderAllModelUI();
+</script>
+</body>
+</html>
