@@ -1,14 +1,14 @@
 # 📊 PLS-SEM Studio
 
 > **SmartPLS-style visual drag-and-drop Partial Least Squares Structural Equation Modeling (PLS-SEM) — runs 100% locally in your browser with zero dependencies.**
-
+[![Live App](https://img.shields.io/badge/▶_Launch_Live_App-GitHub_Pages-2563EB?style=for-the-badge)](https://UMADEVIGNC.github.io/PLS-SEM-Studio/PLS SEM GNC with Result.html)
 [![HTML5](https://img.shields.io/badge/HTML5-Single--File-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Zero%20Dependencies-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Client--Side-059669)](#)
 [![Theme](https://img.shields.io/badge/UI-Light%20%26%20Dark%20Mode-2563EB)](#)
 
 ---
-
+> **Direct Run Link (No Download Needed):** [Open PLS-SEM Studio in your browser](https://UMADEVIGNC.github.io/PLS-SEM-Studio/PLS SEM GNC with Result.html) 
 
 **Short Description :**
 > SmartPLS-style browser-based PLS-SEM studio with drag-and-drop path modeling, bootstrapping, blindfolding Q², HTMT/Fornell–Larcker validity, and automated research-grade interpretation. Runs 100% locally in a single HTML file.
